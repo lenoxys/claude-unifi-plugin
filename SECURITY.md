@@ -6,10 +6,7 @@ Only the latest version gets fixes.
 
 ## Report a vulnerability
 
-Do not describe it in a public issue.
-
-1. Open the [Security tab](https://github.com/lenoxys/claude-unifi-plugin/security) and select **Report a vulnerability**.
-2. If the button is not there, [open an issue](https://github.com/lenoxys/claude-unifi-plugin/issues) that only asks for a private contact, without any detail.
+Do not open a public issue. Use the [private report form](https://github.com/lenoxys/claude-unifi-plugin/security/advisories/new).
 
 Give the plugin version, the steps to reproduce and what an attacker could do. Never send your API key, addresses or device names.
 
