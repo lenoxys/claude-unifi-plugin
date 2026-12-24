@@ -22,6 +22,10 @@ A script reads your configuration, changes nothing, and sorts its findings. Clau
 
 **Optional means optional.** Many good home networks have several of these. A check without data is reported as not checked, never as fine.
 
+## Console not reachable
+
+If your console does not answer through Site Manager, the audit checks whether the UniFi cloud has an outage, then whether the console is disconnected and since when, and tells you what to check.
+
 ## Slow WiFi
 
 Ask: "Measure my WiFi live." The script measures four times in about 45 seconds, to tell a lasting problem from a short peak. It covers access points, not the signal of each device, so tell Claude where you are and what is slow.

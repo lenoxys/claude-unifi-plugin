@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from urllib.parse import quote, urlencode
 
 API = "https://api.ui.com"
+CLOUD_STATUS = "https://status.ui.com/api/v2/status.json"
 # Practical limits, not standards.
 RETRY_PCT = 20          # WiFi frames sent again
 LOSS_PCT = 2            # packet loss that counts, in one 5-minute period
@@ -26,6 +27,10 @@ SAME_CAUSE_SECONDS = 60
 MAX_FIXES = 5
 DOWN = {"OFFLINE", "CONNECTION_INTERRUPTED", "ISOLATED"}
 COMMON_LANS = [ipaddress.ip_network(n) for n in ("192.168.0.0/24", "192.168.1.0/24", "10.0.0.0/24")]
+
+# shortcut: a fixed list, update it if Quad9 returns to France or another service leaves a country.
+QUAD9 = {"9.9.9.9", "9.9.9.10", "9.9.9.11", "149.112.112.112", "149.112.112.10", "149.112.112.11"}
+FRANCE = 250            # ISO 3166 number, as in reportedState.country
 
 
 class ApiError(Exception):
@@ -131,6 +136,10 @@ def check_dns(d):
     for net in d["networks"]:
         ip = net.get("ipv4Configuration") or {}
         servers = [s for s in (ip.get("dhcpConfiguration") or {}).get("dnsServerIpAddressesOverride") or [] if s]
+        refused = [s for s in servers if s in QUAD9]
+        if refused and d["host"].get("country") == FRANCE:
+            found.append(("fix", f"{clean(net['name'])} uses the DNS of Quad9 ({', '.join(refused)}), which has refused requests from "
+                                 "France since 24 November 2026. Websites may not open although the line works. Choose another DNS server."))
         if len(servers) != 1 or not private(servers[0]) or servers[0] == ip.get("hostIpAddress"):
             continue
         lan = ipaddress.ip_network(f"{ip['hostIpAddress']}/{ip['prefixLength']}", strict=False)
@@ -317,7 +326,7 @@ def collect(host, site, local, base, live, pool):
     """Fetch what the checks need. A section that fails is left out."""
     data, failed = Data(site=site, now=datetime.now(timezone.utc)), {}
     state = host.get("reportedState") or {}
-    data["host"] = {"latestBackupTime": host.get("latestBackupTime"), "controllers": state.get("controllers") or [], "wans": state.get("wans") or []}
+    data["host"] = {"latestBackupTime": host.get("latestBackupTime"), "controllers": state.get("controllers") or [], "wans": state.get("wans") or [], "country": state.get("country")}
     root = f"{base}/sites/{local['id']}"
 
     def isp():
@@ -385,6 +394,42 @@ def report(title, result, failed):
     return "\n".join(lines)
 
 
+def cloud_problem():
+    """The outage announced by Ubiquiti, "" if none, or None if the page cannot be read. No key is sent."""
+    run = subprocess.run(["curl", "-q", "-sS", "--fail", "-m", "10", CLOUD_STATUS],
+                         capture_output=True, text=True, encoding="utf-8")
+    try:
+        status = json.loads(run.stdout)["status"]
+        return "" if status["indicator"] == "none" else clean(status["description"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def unreachable(host, error, problem):
+    """Say why a console does not answer through Site Manager."""
+    state, since = (host.get("reportedState") or {}).get("state"), host.get("lastConnectionStateChange")
+    if error in ("401", "403"):
+        text = "The key may not have access to this console. Check the rights of the account that created it."
+    elif state and state != "connected":
+        text = f"Site Manager lost contact with this console{f' on {when(since):%Y-%m-%d %H:%M} UTC' if since else ''}. "
+        text += ("Check its power, then its internet line. If both work, check on the local network that Remote Management is on "
+                 "(Settings > Control Plane > Console), that the console has the right time and a working DNS server, and that "
+                 "nothing blocks outgoing TCP ports 443 and 8883. The local network can still work. "
+                 "The API cannot show the DNS settings while the console is disconnected: read them on the console itself.")
+        if (host.get("reportedState") or {}).get("country") == FRANCE:
+            text += " Quad9 (9.9.9.9) has refused requests from France since 24 November 2026: replace it if it is set."
+    elif state:
+        text = ("Site Manager sees this console as connected, but its Network application does not answer. Try again in a few "
+                "minutes: it may be updating or restarting. If it lasts, open it at https://unifi.ui.com.")
+    else:
+        text = "Site Manager gives no connection state for this console. Open it at https://unifi.ui.com."
+    if problem:
+        text = f"The UniFi cloud reports a problem: {problem}. It may be the cause, so wait before changing anything. Otherwise: {text}"
+    elif problem is None:
+        text += " The UniFi cloud status could not be checked: see https://status.ui.com."
+    return f"Not checked: the console did not answer ({error}).\n\n{text}"
+
+
 def main(live):
     try:
         hosts, sites = by_token("/v1/hosts"), by_token("/v1/sites")
@@ -394,7 +439,9 @@ def main(live):
         if str(error) == "401":
             return ("401: the key was refused. Create a Site Manager key at https://unifi.ui.com/settings/api-keys. "
                     "A key made inside a console (Network > Integrations) does not work here.")
-        return f"Cannot read the UniFi account: {error}. If there is no connection, check that api.ui.com is allowed."
+        problem = cloud_problem()
+        cloud = f" The UniFi cloud reports a problem: {problem}. Try again later." if problem else ""
+        return f"Cannot read the UniFi account: {error}. If there is no connection, check that api.ui.com is allowed.{cloud}"
     if not hosts:
         return "This key sees no UniFi console."
     failures = 0
@@ -406,7 +453,7 @@ def main(live):
                 version, locals_ = get(f"{base}/info").get("applicationVersion"), by_offset(f"{base}/sites")
             except ApiError as error:
                 failures += 1
-                print(f"# {label}\n\nNot checked: the console did not answer ({error}).\n")
+                print(f"# {label}\n\n{unreachable(host, str(error), cloud_problem())}\n")
                 continue
             for local in locals_:
                 site = next((s for s in sites if s.get("hostId") == host["id"] and (s.get("meta") or {}).get("name") == local.get("internalReference")), {})

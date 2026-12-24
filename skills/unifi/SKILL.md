@@ -1,6 +1,6 @@
 ---
 name: unifi
-description: Check, manage and troubleshoot a UniFi (Ubiquiti) network through the official cloud API, and look up answers in the official UniFi help center. Use for any question about UniFi, including general how-to questions and problems asked without access to the network. Covers consoles, sites, access points, switches, gateways, connected clients, unknown devices, blocking or pausing a device, restarting a device or a PoE port, WiFi networks, guest WiFi and vouchers, VLANs, firewall, port forwarding, firmware updates, WAN and ISP health, configuration audit, slow internet or WiFi, offline or unadopted devices, smart devices that will not join, AirPlay, Chromecast or Sonos problems, outages, and VPN (WireGuard) or subnet problems.
+description: Check, manage and troubleshoot a UniFi (Ubiquiti) network through the official cloud API, and look up answers in the official UniFi help center. Use for any question about UniFi, including general how-to questions and problems asked without access to the network. Covers consoles, sites, access points, switches, gateways, connected clients, unknown devices, blocking or pausing a device, restarting a device or a PoE port, WiFi networks, guest WiFi and vouchers, VLANs, firewall, port forwarding, firmware updates, WAN and ISP health, configuration audit, DNS, websites that do not open, slow internet or WiFi, offline or unadopted devices, smart devices that will not join, AirPlay, Chromecast or Sonos problems, outages, and VPN (WireGuard) or subnet problems.
 ---
 
 # UniFi cloud API
@@ -77,7 +77,7 @@ The recipes that change something follow the API documentation, but have not bee
 
 - Full configuration review or a live problem: read [audit.md](audit.md), then run the read-only script `python3 "${CLAUDE_PLUGIN_ROOT}/skills/unifi/audit.py"`, with `--live` for slow WiFi.
 - VPN that does not connect, or a home network that uses the same addresses as another place: read [network.md](network.md) first.
-- Other symptoms (slow internet or WiFi, a device that will not join, AirPlay, Sonos, offline or isolated devices, port forwards): read [troubleshooting.md](troubleshooting.md).
+- Other symptoms (nothing opens or DNS, slow internet or WiFi, a device that will not join, AirPlay, Sonos, offline or isolated devices, port forwards): read [troubleshooting.md](troubleshooting.md).
 - **Not covered, or you are not sure:** look in the official help center instead of guessing, and give the link of the article. Search, then read by number:
 
 ```bash

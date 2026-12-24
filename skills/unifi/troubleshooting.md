@@ -4,6 +4,26 @@ Taken from the official help center (help.ui.com) and checked in December 2026. 
 
 Check with the API first, change one thing at a time, and note the old value. Most of these settings can only be changed in the UniFi interface: say where, and let the user do it.
 
+## Console not reachable from Site Manager
+
+`audit.py` says which case applies. By hand: `https://status.ui.com/api/v2/status.json` for an outage of the UniFi cloud, then `reportedState.state` and `lastConnectionStateChange` in `/v1/hosts`.
+
+- **Not connected:** power, internet line, then, on the local network: Remote Management on, right time, working DNS, outgoing TCP 443 and 8883 not blocked. 115012240067
+- **Connected, but no answer:** the Network application may be updating or restarting. Try again in a few minutes.
+
+The local network keeps working without Site Manager: ask whether the internet works at home before you announce an outage.
+
+## Nothing opens, but the line works (DNS)
+
+Signs: every site fails on every device, while the provider's line is up and `ping 1.1.1.1` answers. Compare `nslookup ui.com` with `nslookup ui.com 1.1.1.1`: if only the second works, the configured DNS server is the cause.
+
+- **DNS is set in up to three places:** Settings > Internet (the gateway), Settings > Networks (what devices receive), and inside a local filter such as Pi-hole or AdGuard, which asks another server. The API shows only the second: ask the user about the others.
+- **Quad9 in France:** 9.9.9.9 and its other addresses have refused requests from France since 24 November 2026, after a court order. Filters that rely on Quad9 fail too. Seen by a user of this plugin. This may change: check before you say it is still so.
+- **Fix:** the DNS of the provider, or a public one. Ubiquiti suggests 1.1.1.1 or 8.8.8.8. Quad9 also blocked malicious sites, and 1.1.1.2 offers similar filtering. Two servers from two different providers avoid a full outage. 17484948645015
+- Devices keep the old server until their address is renewed, up to 24 hours: reconnect or restart them.
+- **A console without working DNS can disappear from Site Manager.** Its DNS settings are then out of reach of the API, so do not claim to know them. Guide the user on site: open the gateway at its local address (often 192.168.1.1) from a device on the home network, look at the DNS under Settings > Internet, and change it there.
+- Claude itself needs DNS: on a computer at home it may stop working too. The user can continue on a phone with mobile data, or set 1.1.1.1 on that computer for the time of the repair.
+
 ## Internet slower than the subscription
 
 1. Test with a cable. If the cable is fine and WiFi is not, go to the WiFi section.

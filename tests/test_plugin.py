@@ -160,6 +160,8 @@ class Audit(unittest.TestCase):
         self.expect("optional", "relies on one local DNS", server("10.9.8.20"))
         self.expect("fix", "not in the client list", server("10.9.8.99"))
         self.assertEqual(self.result(server("1.1.1.1"))["optional"], [])
+        self.expect("fix", "Quad9 (9.9.9.9)", lambda d: (server("9.9.9.9")(d), d["host"].update(country=250)))
+        self.assertEqual(self.result(lambda d: (server("9.9.9.9")(d), d["host"].update(country=756)))["fix"], [])
 
     def test_ports_and_remote_access(self):
         self.expect("optional", "443 to 10.9.8.20 (Fwd). Close", lambda d: d["policies"].append(forward("10.9.8.20")))
@@ -208,6 +210,34 @@ class Requests(unittest.TestCase):
                 audit.get("/p")
         with mock.patch.object(audit, "get", side_effect=audit.ApiError("401")):
             self.assertIn("Site Manager key", audit.main(False))
+
+    def test_unreachable_console_says_why(self):
+        def why(state="disconnected", error="504", problem=""):
+            return audit.unreachable({"reportedState": {"state": state}, "lastConnectionStateChange": "2026-01-02T03:04:05Z"}, error, problem)
+        self.assertIn("lost contact with this console on 2026-01-02 03:04 UTC", why())
+        self.assertIn("cannot show the DNS settings", why())
+        self.assertNotIn("Quad9", why())
+        self.assertIn("Quad9", audit.unreachable({"reportedState": {"state": "disconnected", "country": 250}}, "504", ""))
+        self.assertIn("sees this console as connected", why("connected"))
+        self.assertIn("may not have access", why("connected", "403"))
+        self.assertIn("reports a problem: Partial outage", why(problem="Partial outage"))
+        self.assertIn("could not be checked", why(problem=None))
+        self.assertNotIn("cloud", why())
+        self.assertIn("no connection state", audit.unreachable({}, "504", ""))
+
+    def test_cloud_status(self):
+        for out, expected in (('{"status": {"indicator": "none", "description": "All good"}}', ""),
+                              ('{"status": {"indicator": "major", "description": "Outage"}}', "Outage"), ("", None), ("[]", None)):
+            with mock.patch.object(audit.subprocess, "run", return_value=mock.Mock(stdout=out)) as run:
+                self.assertEqual(audit.cloud_problem(), expected)
+                self.assertNotIn("-H", run.call_args.args[0])
+
+    def test_console_down_is_reported(self):
+        host = {"id": "x:1", "reportedState": {"name": "Home", "state": "disconnected"}}
+        with mock.patch.object(audit, "by_token", side_effect=[[host], []]), mock.patch.object(audit, "cloud_problem", return_value=""), \
+                mock.patch.object(audit, "get", side_effect=audit.ApiError("504")), mock.patch("builtins.print") as out:
+            self.assertEqual(audit.main(False), "No console could be checked.")
+        self.assertIn("did not answer (504).\n\nSite Manager lost contact with this console. Check", out.call_args.args[0])
 
 
 class HelpCenter(unittest.TestCase):
