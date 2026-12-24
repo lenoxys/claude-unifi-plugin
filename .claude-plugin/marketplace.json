@@ -1,5 +1,6 @@
 {
   "name": "claude-unifi-plugin",
+  "description": "Unofficial Claude plugin for UniFi networks. Not affiliated with Ubiquiti.",
   "owner": { "name": "lenoxys" },
   "plugins": [{ "name": "unifi", "source": "./" }]
 }
