@@ -1,6 +1,6 @@
 ---
 name: unifi
-description: Query and manage a UniFi (Ubiquiti) network through the official cloud API at api.ui.com. Use when the user asks about their UniFi consoles, sites, access points, switches, gateways, connected clients, WiFi networks, VLANs, firewall, firmware updates, WAN uptime, latency or ISP health, or asks to restart a UniFi device or create hotspot vouchers.
+description: Query and manage a UniFi (Ubiquiti) network through the official cloud API at api.ui.com. Use when the user asks about their UniFi consoles, sites, access points, switches, gateways, connected clients, WiFi networks, VLANs, firewall, firmware updates, WAN uptime, latency or ISP health, or asks to audit the configuration against best practices, troubleshoot slow WiFi, offline devices or outages, restart a UniFi device or create hotspot vouchers.
 ---
 
 # UniFi cloud API
@@ -59,6 +59,10 @@ curl -sS --fail-with-body -G -H "X-API-Key: ${UNIFI_API_KEY:-placeholder}" \
 ```
 
 Which endpoints exist depends on the console's Network version (`/v1/info`). Before you write a request body, read the schema for that version instead of guessing fields: `https://raw.githubusercontent.com/opastorello/unifi-api-docs/main/network/v{version}/openapi.json` (an unofficial mirror, over 1 MB: extract the one path you need). The official docs are at https://developer.ui.com.
+
+## Audit or troubleshooting
+
+For a configuration review, a best-practice assessment or a live problem, read [audit.md](audit.md) first.
 
 ## Rules
 
