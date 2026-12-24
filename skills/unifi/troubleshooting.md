@@ -21,7 +21,8 @@ Signs: every site fails on every device, while the provider's line is up and `pi
 - **Quad9 in France:** 9.9.9.9 and its other addresses have refused requests from France since 24 November 2026, after a court order. Filters that rely on Quad9 fail too. Seen by a user of this plugin. This may change: check before you say it is still so.
 - **Fix:** the DNS of the provider, or a public one. Ubiquiti suggests 1.1.1.1 or 8.8.8.8. Quad9 also blocked malicious sites, and 1.1.1.2 offers similar filtering. Two servers from two different providers avoid a full outage. 17484948645015
 - Devices keep the old server until their address is renewed, up to 24 hours: reconnect or restart them.
-- A console without working DNS can also disappear from Site Manager and miss its updates.
+- **A console without working DNS can disappear from Site Manager.** Its DNS settings are then out of reach of the API, so do not claim to know them. Guide the user on site: open the gateway at its local address (often 192.168.1.1) from a device on the home network, look at the DNS under Settings > Internet, and change it there.
+- Claude itself needs DNS: on a computer at home it may stop working too. The user can continue on a phone with mobile data, or set 1.1.1.1 on that computer for the time of the repair.
 
 ## Internet slower than the subscription
 

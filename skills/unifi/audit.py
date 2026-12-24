@@ -414,7 +414,10 @@ def unreachable(host, error, problem):
         text = f"Site Manager lost contact with this console{f' on {when(since):%Y-%m-%d %H:%M} UTC' if since else ''}. "
         text += ("Check its power, then its internet line. If both work, check on the local network that Remote Management is on "
                  "(Settings > Control Plane > Console), that the console has the right time and a working DNS server, and that "
-                 "nothing blocks outgoing TCP ports 443 and 8883. The local network can still work.")
+                 "nothing blocks outgoing TCP ports 443 and 8883. The local network can still work. "
+                 "The API cannot show the DNS settings while the console is disconnected: read them on the console itself.")
+        if (host.get("reportedState") or {}).get("country") == FRANCE:
+            text += " Quad9 (9.9.9.9) has refused requests from France since 24 November 2026: replace it if it is set."
     elif state:
         text = ("Site Manager sees this console as connected, but its Network application does not answer. Try again in a few "
                 "minutes: it may be updating or restarting. If it lasts, open it at https://unifi.ui.com.")

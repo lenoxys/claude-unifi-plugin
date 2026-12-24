@@ -215,6 +215,9 @@ class Requests(unittest.TestCase):
         def why(state="disconnected", error="504", problem=""):
             return audit.unreachable({"reportedState": {"state": state}, "lastConnectionStateChange": "2026-01-02T03:04:05Z"}, error, problem)
         self.assertIn("lost contact with this console on 2026-01-02 03:04 UTC", why())
+        self.assertIn("cannot show the DNS settings", why())
+        self.assertNotIn("Quad9", why())
+        self.assertIn("Quad9", audit.unreachable({"reportedState": {"state": "disconnected", "country": 250}}, "504", ""))
         self.assertIn("sees this console as connected", why("connected"))
         self.assertIn("may not have access", why("connected", "403"))
         self.assertIn("reports a problem: Partial outage", why(problem="Partial outage"))
