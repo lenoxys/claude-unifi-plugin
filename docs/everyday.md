@@ -20,6 +20,10 @@ Claude compares the internet line over the last 24 hours with how often each acc
 
 Devices lost at the same moment are grouped, because they often share one cause: a power strip, a switch, or you switching them off.
 
+## Why does it not work?
+
+Describe the symptom: "My smart plug will not join the WiFi", "AirPlay does not see my TV", "I pay for 1 Gbps and get 300", "My access point says Isolated". Claude checks your network, then uses fixes taken from the official help center, with links. If it does not know, it searches there.
+
 ## Changes
 
 For these requests, Claude describes the change and waits for your approval.

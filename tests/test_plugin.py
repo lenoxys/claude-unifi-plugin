@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "hooks"), str(ROOT / "skills" / "unifi")]
 import audit  # noqa: E402
 import guard  # noqa: E402
+import kb  # noqa: E402
 
 U = "https://api.ui.com/v1/x"
 ASKS = [
@@ -54,7 +55,7 @@ class Guard(unittest.TestCase):
         self.assertGreaterEqual(len(blocks), 2)
         for block in blocks:
             with self.subTest(block):
-                self.assertIsNone(guard.reason(f"BASE={U}\n{block}"))
+                self.assertIsNone(guard.reason(f"BASE={U}\n{block}" if "$BASE" in block else block))
 
     def test_hook_output(self):
         def run(command):
@@ -207,6 +208,35 @@ class Requests(unittest.TestCase):
                 audit.get("/p")
         with mock.patch.object(audit, "get", side_effect=audit.ApiError("401")):
             self.assertIn("Site Manager key", audit.main(False))
+
+
+class HelpCenter(unittest.TestCase):
+    def test_hidden_text_is_removed(self):
+        for html in ('<!-- BAD -->', '<script>BAD</script>', '<span style="display: none">BAD</span>',
+                     '<div style="FONT-SIZE:0px"><p>BAD</p><br>BAD</div>', '<p hidden>BAD</p>',
+                     '<div aria-hidden="true"><img src=x>BAD</div>', '<span style="opacity:0">BAD</span>'):
+            self.assertEqual(kb.visible(f"<p>one</p>{html}<p>two</p>"), "one\ntwo", html)
+        self.assertEqual(kb.visible('<p style="opacity:0.9">a\u200bb\U000e0041c &amp; d</p>'), "abc & d")
+
+    def test_private_search_words_are_refused(self):
+        with mock.patch.object(kb, "get") as get:
+            for words in ("192.168.1.4 offline", "aa:bb:cc:dd:ee:ff", "aabbccddeeff", "me@example.com", "fe80::1"):
+                with self.assertRaises(SystemExit, msg=words):
+                    kb.main([words])
+            get.assert_not_called()
+            get.return_value = {"results": []}
+            for words in ("wireguard no lan access", "802.11r roaming", "network 9.0.108"):
+                with mock.patch("builtins.print"):
+                    kb.main([words])
+            self.assertEqual(get.call_count, 3)
+
+    def test_only_the_help_center_is_contacted_without_a_key(self):
+        done = mock.Mock(returncode=0, stdout="{}")
+        with mock.patch.object(kb.subprocess, "run", return_value=done) as run:
+            kb.get("/x")
+        command = run.call_args[0][0]
+        self.assertTrue(command[-1].startswith("https://help.ui.com/"))
+        self.assertFalse({"-L", "--location", "-H"} & set(command))
 
 
 class Release(unittest.TestCase):

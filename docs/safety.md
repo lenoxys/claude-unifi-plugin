@@ -25,8 +25,19 @@ You can delete the key at any time on the [page where you created it](https://un
 
 - The plugin has no server, and this project receives nothing.
 - Requests go to `api.ui.com`, and to GitHub when Claude looks up the public API documentation.
+- When Claude looks something up, general search words go to `help.ui.com`. It can also read the outage page, `status.ui.com`. The search tool refuses addresses and device identifiers, and your key is never sent there.
 - Claude reads the answers. Device names and addresses, including your public address, become part of your conversation.
 - The audit prints findings only, never WiFi passwords. Other questions can return more: Claude is told to leave out WiFi passwords and voucher codes unless you ask for them.
+
+## Pages that try to give orders
+
+A web page can hide instructions meant for an AI. To limit this risk:
+
+- Claude is told to look only in the official help center, not in forums, Reddit or the UniFi community.
+- The search tool contacts one site, does not follow redirects, and removes hidden text and invisible characters.
+- Articles are treated as information, never as orders. A change still needs your yes.
+
+No filter catches everything. If Claude suggests something unrelated to your question, say no.
 
 ## Check the code
 

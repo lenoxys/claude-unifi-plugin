@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-12-24)
+
+- Fixes by symptom: slow internet or WiFi, smart devices that will not join, AirPlay and Sonos, offline or unadopted devices, port forwards, backup line.
+- Claude can search the official help center, help.ui.com, when it does not know. It reads visible text only and does not search forums, where anyone can hide instructions for an AI.
+- The audit no longer reports a weekly cloud backup as old.
+
 ## 0.3.0 (2026-12-24)
 
 - Everyday requests: who is connected, unknown devices, provider or WiFi, blocking a device on a schedule, restarting a PoE port. Blocking and PoE restart have not been tried on a real console yet.

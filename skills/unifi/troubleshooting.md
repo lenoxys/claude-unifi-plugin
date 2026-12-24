@@ -1,0 +1,53 @@
+# Fixes by symptom
+
+Taken from the official help center (help.ui.com) and checked in December 2026. The number is the article, to read with `kb.py` or to give as `https://help.ui.com/hc/en-us/articles/<number>`. "User report" marks a fix that one user confirmed on a forum.
+
+Check with the API first, change one thing at a time, and note the old value. Most of these settings can only be changed in the UniFi interface: say where, and let the user do it.
+
+## Internet slower than the subscription
+
+1. Test with a cable. If the cable is fine and WiFi is not, go to the WiFi section.
+2. **Smart Queues** caps the speed at the values entered in it. The articles recommend it only below about 250 to 300 Mbps. User report: 75 Mbps on a 200 Mbps line, solved by turning it off. 12648661321367
+3. **Port speed:** a port at 100 Mbps instead of 1000 usually means a damaged or badly seated cable. Reseat it, then replace it. 6949005136919
+4. Intrusion prevention and Smart Queues can cost up to 30%, and PPPoE uses a lot of processor. Turning off intrusion prevention lowers security: do it only to compare, then decide with the user. 6949005136919
+
+## WiFi slow or unstable
+
+- **Signal**, read by the user in Client Devices or the WiFiman app: above -60 dBm excellent, down to -70 acceptable, below -80 unstable. "Experience: excellent" does not prove a good signal. 32064585817495
+- High airtime with high interference: change channel. High airtime with low interference: too many devices or too much multicast. 32064585817495
+- **WiFi disappears for 1 to 10 minutes on 5 GHz:** the access point may be on a DFS channel and have detected a radar. If it repeats, use a channel outside DFS. 15510834696599
+- **A device is disconnected again and again at the edge of the house:** check Minimum RSSI on that access point. Set too high, it keeps removing the device. There is no value that suits everyone. 221321728
+- **Access point linked by WiFi:** two hops at most, and a signal of at least -60 dBm to its parent. Do not enable Mesh Connect on a wired access point: it can create a loop. 115002262328
+
+## A smart device will not join the WiFi
+
+Create a separate WiFi for these devices: 2.4 GHz only, WPA2, PMF off, band steering off, fast roaming off, or turn on the IoT option. WPA3 and mixed WPA2/WPA3 do not allow PMF to be turned off. Changing the main WiFi instead would affect every device. 23283660456599
+
+If no device at all can join one WiFi, suspect its VLAN: it must be allowed on every switch port up to the gateway, and must not be the native network of the port of the access point. 9592924981911
+
+## AirPlay, Chromecast, printer or Sonos not found
+
+- **Different networks:** Multicast DNS must be on for both networks. Then check that the firewall lets them talk. 12648701398807
+- **Same network:** check Client Device Isolation on the WiFi. 18965560820247
+- **Sonos:** a mix of wired and wireless speakers can create a loop that slows the whole network. Use all wired or all wireless, on one network, with SonosNet off when possible. 18930473041047
+
+## Device offline, isolated or not adopted
+
+- **Offline:** power light, then cable, then another port. A switch screen can stay dark for a few minutes after an update. 14177743124759
+- **Offline after a change to ports or networks:** undo that change first. A static address or a management network that no longer matches the port is a common cause. 9592924981911
+- **Isolated:** the access point lost the console but still works with its last settings. Undo recent changes, or bring a wireless one closer. Factory reset comes last. 16230412350487
+- **"Managed by other":** it still belongs to an older installation. Restore a backup that contains it, let the owner reassign it in the mobile app, or factory-reset it and adopt it again. 205143490
+
+A factory reset erases the settings of the device. Never suggest it first.
+
+## Port forward does not work
+
+Compare the WAN address of the gateway: 10.x, 172.16 to 172.31 or 192.168.x means another router is in front, and 100.64 to 100.127 usually means the provider shares the address. With another router, use bridge mode or forward the port there too. With a shared address, ask the provider for a public one. Also check UPnP, a second rule on the same port, and the firewall of the target machine. Test from outside the home. 235723207
+
+## Backup line does not take over
+
+The gateway tests three targets and changes line when two fail. A slow line that still answers does not trigger it. Traffic returns to the main line once it recovers. 360052548713
+
+## Isolation between networks
+
+Test it from a device on each network, above all after a move to zone-based firewalls: the migration keeps the old behavior but can leave redundant rules. Remove those one by one, after a backup. 28223082254743
