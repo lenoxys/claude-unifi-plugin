@@ -1,0 +1,5 @@
+{
+  "name": "claude-unifi-plugin",
+  "owner": { "name": "lenoxys" },
+  "plugins": [{ "name": "unifi", "source": "./" }]
+}
