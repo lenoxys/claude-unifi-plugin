@@ -23,6 +23,8 @@ You can delete the key at any time on the [page where you created it](https://un
 
 ## Where your data goes
 
+The [privacy policy](/privacy) has the full details.
+
 - The plugin has no server, and this project receives nothing.
 - Requests go to `api.ui.com`, and to GitHub when Claude looks up the public API documentation.
 - When Claude looks something up, general search words go to `help.ui.com`. It can also read the outage page, `status.ui.com`. The search tool refuses addresses and device identifiers, and your key is never sent there.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 (2026-12-24)
+
+- Privacy policy: what the plugin reads, which sites it contacts, what is kept and how to delete it.
+
 ## 0.4.2 (2026-12-24)
 
 - The DNS warning now covers every service known to leave a country, with the dates: Quad9 (France), OpenDNS (France, Portugal, Belgium) and Cloudflare 1.1.1.1 (Belgium, from 2 January 2027).
