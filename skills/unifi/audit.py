@@ -28,9 +28,15 @@ MAX_FIXES = 5
 DOWN = {"OFFLINE", "CONNECTION_INTERRUPTED", "ISOLATED"}
 COMMON_LANS = [ipaddress.ip_network(n) for n in ("192.168.0.0/24", "192.168.1.0/24", "10.0.0.0/24")]
 
-# shortcut: a fixed list, update it if Quad9 returns to France or another service leaves a country.
-QUAD9 = {"9.9.9.9", "9.9.9.10", "9.9.9.11", "149.112.112.112", "149.112.112.10", "149.112.112.11"}
-FRANCE = 250            # ISO 3166 number, as in reportedState.country
+# Public DNS services that left a country after a court order, by ISO 3166 number, as in reportedState.country.
+# shortcut: a fixed list checked in December 2026, update it when a service leaves or returns.
+COUNTRIES = {56: "Belgium", 250: "France", 620: "Portugal"}
+DNS_LEFT = [
+    ("Quad9", {"9.9.9.9", "9.9.9.10", "9.9.9.11", "149.112.112.112", "149.112.112.10", "149.112.112.11"}, {250: "2026-11-24"}),
+    ("OpenDNS", {"208.67.222.222", "208.67.220.220", "208.67.222.123", "208.67.220.123"},
+     {56: "2026-12-17", 250: "2024-06-28", 620: "2024-06-28"}),
+    ("Cloudflare", {"1.1.1.1", "1.0.0.1"}, {56: "2027-01-02"}),
+]
 
 
 class ApiError(Exception):
@@ -136,10 +142,12 @@ def check_dns(d):
     for net in d["networks"]:
         ip = net.get("ipv4Configuration") or {}
         servers = [s for s in (ip.get("dhcpConfiguration") or {}).get("dnsServerIpAddressesOverride") or [] if s]
-        refused = [s for s in servers if s in QUAD9]
-        if refused and d["host"].get("country") == FRANCE:
-            found.append(("fix", f"{clean(net['name'])} uses the DNS of Quad9 ({', '.join(refused)}), which has refused requests from "
-                                 "France since 24 November 2026. Websites may not open although the line works. Choose another DNS server."))
+        country = d["host"].get("country")
+        for service, addresses, left in DNS_LEFT:
+            if country in left and addresses & set(servers):
+                verb = "stopped" if f"{d['now']:%Y-%m-%d}" >= left[country] else "will stop"
+                found.append(("fix", f"{clean(net['name'])} uses the DNS of {service}, which {verb} serving {COUNTRIES[country]} on "
+                                     f"{left[country]}. Websites then fail to open although the line works. Choose another DNS server."))
         if len(servers) != 1 or not private(servers[0]) or servers[0] == ip.get("hostIpAddress"):
             continue
         lan = ipaddress.ip_network(f"{ip['hostIpAddress']}/{ip['prefixLength']}", strict=False)
@@ -416,8 +424,10 @@ def unreachable(host, error, problem):
                  "(Settings > Control Plane > Console), that the console has the right time and a working DNS server, and that "
                  "nothing blocks outgoing TCP ports 443 and 8883. The local network can still work. "
                  "The API cannot show the DNS settings while the console is disconnected: read them on the console itself.")
-        if (host.get("reportedState") or {}).get("country") == FRANCE:
-            text += " Quad9 (9.9.9.9) has refused requests from France since 24 November 2026: replace it if it is set."
+        country = (host.get("reportedState") or {}).get("country")
+        gone = [f"{service} ({left[country]})" for service, _, left in DNS_LEFT if country in left]
+        if gone:
+            text += f" Public DNS services that leave {COUNTRIES[country]}, with the date: {', '.join(gone)}. Replace them if they are set."
     elif state:
         text = ("Site Manager sees this console as connected, but its Network application does not answer. Try again in a few "
                 "minutes: it may be updating or restarting. If it lasts, open it at https://unifi.ui.com.")

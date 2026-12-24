@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 (2026-12-24)
+
+- The DNS warning now covers every service known to leave a country, with the dates: Quad9 (France), OpenDNS (France, Portugal, Belgium) and Cloudflare 1.1.1.1 (Belgium, from 2 January 2027).
+- The DNS advice no longer suggests 1.1.1.1 to everyone.
+
 ## 0.4.1 (2026-12-24)
 
 - When a console does not answer through Site Manager, the audit says why: outage of the UniFi cloud, console disconnected and since when, no answer from the Network application, or missing rights.
