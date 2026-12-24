@@ -209,5 +209,12 @@ class Requests(unittest.TestCase):
             self.assertIn("Site Manager key", audit.main(False))
 
 
+class Release(unittest.TestCase):
+    def test_changelog_starts_with_the_current_version(self):
+        version = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+        latest = re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1)
+        self.assertEqual(latest, version)
+
+
 if __name__ == "__main__":
     unittest.main()

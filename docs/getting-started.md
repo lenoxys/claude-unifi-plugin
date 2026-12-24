@@ -70,3 +70,7 @@ claude plugin marketplace update claude-unifi-plugin
 ```sh
 claude plugin update unifi@claude-unifi-plugin
 ```
+
+Then restart Claude Code. It shows the old and new version numbers, not what changed: see the [changelog](/changelog).
+
+To update automatically, run `/plugin`, open **Marketplaces**, select `claude-unifi-plugin` and turn on auto-update. It is off by default for marketplaces like this one.

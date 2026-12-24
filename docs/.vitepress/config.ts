@@ -43,6 +43,7 @@ export default defineConfig({
         items: [
           { text: "Install and connect", link: "/getting-started" },
           { text: "Safety and privacy", link: "/safety" },
+          { text: "Changelog", link: "/changelog" },
         ],
       },
       {
