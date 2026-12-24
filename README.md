@@ -2,6 +2,8 @@
 
 Ask Claude about your UniFi network, in plain words: who is connected, why the WiFi is slow, what is offline, whether the setup is sound. The plugin uses UniFi's official cloud API (`api.ui.com`), with no server to host.
 
+**Documentation:** https://lenoxys.github.io/claude-unifi-plugin/
+
 ## What to ask
 
 - "Is my network healthy?"
