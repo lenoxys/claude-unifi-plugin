@@ -25,6 +25,7 @@ If home and the place visited both use, for example, 192.168.1.0/24, the device 
 
 **Lasting fix:** give the home network an unusual range, such as `10.73.20.0/24`. This interrupts the whole network. Do it on site, with a fresh backup and access to https://unifi.ui.com over mobile data. Prepare:
 
+- The day before, set the DHCP lease time to 60 seconds, so that devices take their new address within about a minute. Restore 86400 afterwards. (help.ui.com article 16602606163991)
 - UniFi switches and access points with a static address: set them to DHCP **first**, or they lose contact with the gateway.
 - Machines with an address set on the machine, and DHCP reservations. The API does not show either: look in the UniFi interface.
 - DNS: set it to automatic during the change if a local machine provides it, and restore it after.

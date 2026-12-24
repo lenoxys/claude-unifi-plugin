@@ -1,6 +1,6 @@
 {
   "name": "unifi",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Check and manage UniFi consoles, sites, devices, clients and ISP health through the official UniFi cloud API (api.ui.com). Unofficial plugin, not affiliated with Ubiquiti.",
   "author": {
     "name": "lenoxys"
@@ -10,6 +10,8 @@
   "network": {
     "hosts": [
       "api.ui.com",
+      "help.ui.com",
+      "status.ui.com",
       "raw.githubusercontent.com"
     ]
   }
