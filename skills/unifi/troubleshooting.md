@@ -1,13 +1,13 @@
 # Fixes by symptom
 
-Taken from the official help center (help.ui.com) and checked in December 2026. The number is the article, to read with `kb.py` or to give as `https://help.ui.com/hc/en-us/articles/<number>`. "User report" marks a fix that one user confirmed on a forum.
+Taken from the official help center (help.ui.com) and checked in December 2026. The number is the article, to read with `kb.py` or to give as `https://help.ui.com/hc/en-us/articles/<number>`. "User report" marks advice from a forum, not from Ubiquiti: present it as such, after the official fixes.
 
 Check with the API first, change one thing at a time, and note the old value. Most of these settings can only be changed in the UniFi interface: say where, and let the user do it.
 
 ## Internet slower than the subscription
 
 1. Test with a cable. If the cable is fine and WiFi is not, go to the WiFi section.
-2. **Smart Queues** caps the speed at the values entered in it. The articles recommend it only below about 250 to 300 Mbps. User report: 75 Mbps on a 200 Mbps line, solved by turning it off. 12648661321367
+2. **Smart Queues** caps the speed at the values entered in it. The articles recommend it only below about 250 to 300 Mbps. User report, confirmed: 75 Mbps on a 200 Mbps line, solved by turning it off. 12648661321367
 3. **Port speed:** a port at 100 Mbps instead of 1000 usually means a damaged or badly seated cable. Reseat it, then replace it. 6949005136919
 4. Intrusion prevention and Smart Queues can cost up to 30%, and PPPoE uses a lot of processor. Turning off intrusion prevention lowers security: do it only to compare, then decide with the user. 6949005136919
 
@@ -21,13 +21,16 @@ Check with the API first, change one thing at a time, and note the old value. Mo
 
 ## A smart device will not join the WiFi
 
-Create a separate WiFi for these devices: 2.4 GHz only, WPA2, PMF off, band steering off, fast roaming off, or turn on the IoT option. WPA3 and mixed WPA2/WPA3 do not allow PMF to be turned off. Changing the main WiFi instead would affect every device. 23283660456599
+Create a separate WiFi for these devices: 2.4 GHz only, WPA2, PMF off, band steering off, fast roaming off, Multicast Enhancement off, or turn on the IoT option. WPA3 and mixed WPA2/WPA3 do not allow PMF to be turned off. Changing the main WiFi instead would affect every device. 23283660456599
 
 If no device at all can join one WiFi, suspect its VLAN: it must be allowed on every switch port up to the gateway, and must not be the native network of the port of the access point. 9592924981911
+
+**ESP32 devices (ESPHome, Tasmota) shown offline while still on the WiFi.** User reports, mixed results: first turn Multicast Enhancement off. For those that also use Bluetooth, a fixed minimum data rate of 11 or 12 Mbps instead of automatic solved it for one user, but another had drops again after two weeks. The help center advises automatic, and older devices may no longer connect: try it only on the WiFi for these devices, and put it back if nothing improves.
 
 ## AirPlay, Chromecast, printer or Sonos not found
 
 - **Different networks:** Multicast DNS must be on for both networks. Then check that the firewall lets them talk. 12648701398807
+- **Matter device that pairs, then stops responding,** with the hub on another network: Matter uses IPv6, and the two networks may have no IPv6 route between them. User report, one case: solved by giving both networks local IPv6 addresses. The simplest test is to put the hub and the device on the same network. IPv6 between networks also needs its own firewall rules.
 - **Same network:** check Client Device Isolation on the WiFi. 18965560820247
 - **Sonos:** a mix of wired and wireless speakers can create a loop that slows the whole network. Use all wired or all wireless, on one network, with SonosNet off when possible. 18930473041047
 

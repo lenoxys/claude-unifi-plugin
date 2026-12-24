@@ -2,7 +2,7 @@
 
 ## 0.4.0 (2026-12-24)
 
-- Fixes by symptom: slow internet or WiFi, smart devices that will not join, AirPlay and Sonos, offline or unadopted devices, port forwards, backup line.
+- Fixes by symptom: slow internet or WiFi, smart devices that will not join, AirPlay and Sonos, offline or unadopted devices, port forwards, backup line. A few tips come from forum users and are marked as such.
 - Claude can search the official help center, help.ui.com, when it does not know. It reads visible text only and does not search forums, where anyone can hide instructions for an AI.
 - The audit no longer reports a weekly cloud backup as old.
 
