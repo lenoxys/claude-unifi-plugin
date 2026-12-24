@@ -24,7 +24,7 @@ Collect `/v1/hosts`, `/v1/sites`, `/v1/devices` and both ISP metrics. Then, on t
 
 ## Live troubleshooting
 
-1. **Offline devices:** compare `lastHeartbeatAt` in `statistics/latest`, and follow `uplink.deviceId`. Several lost within seconds on different branches suggest a shared power cause; several behind one device suggest that device.
+1. **Offline devices:** compare `lastHeartbeatAt` in `statistics/latest`, and follow `uplink.deviceId`. Several lost within seconds on different branches suggest a shared power cause; several behind one device suggest that device. Ask first whether the user switched them off on purpose.
 2. **PoE device never seen:** look for ports with `poe.enabled: false` on its uplink switch.
 3. **Slow WiFi:** sample `txRetriesPct` 4 times, 15 seconds apart. Compare the APs with each other, then check the channels above. Report the range, not one value.
 4. **Slow or dropping internet:** use the 5-minute ISP metrics for today and the hourly ones for history. A constant loss with a latency of 0 is probably a measurement fault, not an outage. 4G latency around 60 ms is normal.
