@@ -1,12 +1,13 @@
 {
   "name": "unifi",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Check and manage UniFi consoles, sites, devices, clients and ISP health through the official UniFi cloud API (api.ui.com). Unofficial plugin, not affiliated with Ubiquiti.",
   "author": {
     "name": "lenoxys"
   },
   "license": "MIT",
   "icon": ".claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://lenoxys.github.io/claude-unifi-plugin/privacy",
   "network": {
     "hosts": [
       "api.ui.com",

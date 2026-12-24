@@ -64,7 +64,7 @@ That prompt catches mistakes. It is not a lock, and it does not run:
 
 If you want no change at all, do not allow any command that the prompt shows. You can delete the key at any time on the page where you created it.
 
-**What leaves your computer:** requests go to `api.ui.com`, to GitHub for the public API documentation, and to `help.ui.com` and `status.ui.com` when Claude looks up a problem, with general words and without your key. Claude reads the answers, so names, internal addresses and public addresses of your network become part of the conversation. The audit prints findings only, without passwords, but these still describe your network.
+**What leaves your computer:** requests go to `api.ui.com`, to GitHub for the public API documentation, and to `help.ui.com` and `status.ui.com` when Claude looks up a problem, with general words and without your key. Claude reads the answers, so names, internal addresses and public addresses of your network become part of the conversation. The audit prints findings only, without passwords, but these still describe your network. Details are in the [privacy policy](https://lenoxys.github.io/claude-unifi-plugin/privacy).
 
 ## Limits
 
