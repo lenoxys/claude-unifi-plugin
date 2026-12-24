@@ -9,6 +9,12 @@ A Claude Code plugin to check and manage a UniFi network through the official cl
 /plugin install unifi@claude-unifi-plugin
 ```
 
+## What to ask
+
+- "Is my network healthy?"
+- "Audit my UniFi configuration against best practices."
+- "Why is the WiFi slow in the office?"
+
 ## API key
 
 Create a **Site Manager** key at https://unifi.ui.com/settings/api-keys. A key made inside a console (Network > Integrations) does not work here.
