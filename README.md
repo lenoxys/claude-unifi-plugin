@@ -24,4 +24,4 @@ Create a **Site Manager** key at https://unifi.ui.com/settings/api-keys. A key m
 
 The key can change your console's settings. The skill tells Claude to ask before every change, but that is an instruction, not a technical block.
 
-Not affiliated with Ubiquiti.
+Unofficial plugin, not affiliated with or endorsed by Ubiquiti. UniFi and its logo are trademarks of Ubiquiti Inc., used here only to identify the product this plugin works with.
