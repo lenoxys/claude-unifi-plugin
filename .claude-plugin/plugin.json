@@ -1,5 +1,5 @@
 {
   "name": "unifi",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Check and manage UniFi consoles, sites, devices, clients and ISP health through the official UniFi cloud API (api.ui.com)."
 }
