@@ -160,8 +160,21 @@ class Audit(unittest.TestCase):
         self.expect("optional", "relies on one local DNS", server("10.9.8.20"))
         self.expect("fix", "not in the client list", server("10.9.8.99"))
         self.assertEqual(self.result(server("1.1.1.1"))["optional"], [])
-        self.expect("fix", "Quad9 (9.9.9.9)", lambda d: (server("9.9.9.9")(d), d["host"].update(country=250)))
-        self.assertEqual(self.result(lambda d: (server("9.9.9.9")(d), d["host"].update(country=756)))["fix"], [])
+
+    def test_dns_services_that_left_a_country(self):
+        def use(ip, country, day):
+            def change(d):
+                d["networks"][0]["ipv4Configuration"].update(dhcpConfiguration={"dnsServerIpAddressesOverride": [ip, "8.8.8.8"]})
+                d["host"].update(country=country)
+                d["now"] = datetime.fromisoformat(f"{day}T12:00:00+00:00")
+            return change
+        self.expect("fix", "Quad9, which stopped serving France", use("9.9.9.9", 250, "2026-12-24"))
+        self.expect("fix", "OpenDNS, which stopped serving Belgium", use("208.67.222.222", 56, "2026-12-17"))
+        self.expect("fix", "Cloudflare, which will stop serving Belgium on 2027-01-02", use("1.1.1.1", 56, "2026-12-24"))
+        self.expect("fix", "Cloudflare, which stopped serving Belgium", use("1.1.1.1", 56, "2027-01-02"))
+        for ip, country in (("9.9.9.9", 56), ("1.1.1.1", 250), ("9.9.9.9", None), ("8.8.8.8", 56)):
+            self.assertNotIn("serving", "\n".join(self.result(use(ip, country, "2027-01-02"))["fix"]))
+        self.assertLessEqual({c for _, _, left in audit.DNS_LEFT for c in left}, set(audit.COUNTRIES))
 
     def test_ports_and_remote_access(self):
         self.expect("optional", "443 to 10.9.8.20 (Fwd). Close", lambda d: d["policies"].append(forward("10.9.8.20")))

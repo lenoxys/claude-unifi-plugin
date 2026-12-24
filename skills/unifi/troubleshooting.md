@@ -15,14 +15,22 @@ The local network keeps working without Site Manager: ask whether the internet w
 
 ## Nothing opens, but the line works (DNS)
 
-Signs: every site fails on every device, while the provider's line is up and `ping 1.1.1.1` answers. Compare `nslookup ui.com` with `nslookup ui.com 1.1.1.1`: if only the second works, the configured DNS server is the cause.
+Signs: every site fails on every device, while the provider's line is up and `ping 8.8.8.8` answers. Compare `nslookup ui.com` with `nslookup ui.com 8.8.8.8`: if only the second works, the configured DNS server is the cause.
 
 - **DNS is set in up to three places:** Settings > Internet (the gateway), Settings > Networks (what devices receive), and inside a local filter such as Pi-hole or AdGuard, which asks another server. The API shows only the second: ask the user about the others.
-- **Quad9 in France:** 9.9.9.9 and its other addresses have refused requests from France since 24 November 2026, after a court order. Filters that rely on Quad9 fail too. Seen by a user of this plugin. This may change: check before you say it is still so.
-- **Fix:** the DNS of the provider, or a public one. Ubiquiti suggests 1.1.1.1 or 8.8.8.8. Quad9 also blocked malicious sites, and 1.1.1.2 offers similar filtering. Two servers from two different providers avoid a full outage. 17484948645015
+- **Some public DNS services left a country** after court orders on sports piracy. They refuse requests that seem to come from there, so filters that rely on them fail too:
+
+  | Service | No longer serves |
+  |---|---|
+  | Quad9 (9.9.9.9) | France since 24 November 2026 |
+  | OpenDNS (208.67.222.222) | France and Portugal since June 2024, Belgium since 17 December 2026 |
+  | Cloudflare (1.1.1.1) | Belgium from 2 January 2027 |
+
+  From press articles read in December 2026. More may follow or return: say that the list may be out of date, and suggest the announcements of the service.
+- **Fix:** the DNS of the provider is the safest choice, or a public one that serves the user's country. Ubiquiti suggests 1.1.1.1 or 8.8.8.8, without regard to this list. Quad9 and OpenDNS also blocked malicious sites: tell the user that this protection goes away. Two servers from two different companies avoid a full outage. 17484948645015
 - Devices keep the old server until their address is renewed, up to 24 hours: reconnect or restart them.
 - **A console without working DNS can disappear from Site Manager.** Its DNS settings are then out of reach of the API, so do not claim to know them. Guide the user on site: open the gateway at its local address (often 192.168.1.1) from a device on the home network, look at the DNS under Settings > Internet, and change it there.
-- Claude itself needs DNS: on a computer at home it may stop working too. The user can continue on a phone with mobile data, or set 1.1.1.1 on that computer for the time of the repair.
+- Claude itself needs DNS: on a computer at home it may stop working too. The user can continue on a phone with mobile data, or set 8.8.8.8 on that computer for the time of the repair.
 
 ## Internet slower than the subscription
 
