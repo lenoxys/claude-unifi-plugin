@@ -21,6 +21,6 @@ Then do what a script cannot:
 3. **Slow WiFi:** run `audit.py --live`, which measures four times in 45 seconds, and compare the access points. The API has no signal strength per client: ask where the user is and which device is slow.
 4. **Slow or dropping internet:** compare the 5-minute ISP metrics of today with the hourly ones. A constant loss with a latency of 0 is probably a gap in the measurement. Around 60 ms is normal on 4G.
 5. **Unexplained reboot:** compare `uptimeSec` with the uptime of the PoE devices behind it. If they kept running, power was not lost.
-6. **"Everything is down" while the line is up:** check that the DNS server from the network settings is in `clients`.
+6. **"Everything is down" while the line is up:** suspect DNS. A local server must be in `clients`; for a public one, see "Nothing opens" in [troubleshooting.md](troubleshooting.md).
 
 This API does not show UPnP, SSH, multi-factor login or detailed logs, and cannot change radio channels: say so, and point to the UniFi interface.

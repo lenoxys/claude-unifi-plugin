@@ -28,6 +28,10 @@ MAX_FIXES = 5
 DOWN = {"OFFLINE", "CONNECTION_INTERRUPTED", "ISOLATED"}
 COMMON_LANS = [ipaddress.ip_network(n) for n in ("192.168.0.0/24", "192.168.1.0/24", "10.0.0.0/24")]
 
+# shortcut: a fixed list, update it if Quad9 returns to France or another service leaves a country.
+QUAD9 = {"9.9.9.9", "9.9.9.10", "9.9.9.11", "149.112.112.112", "149.112.112.10", "149.112.112.11"}
+FRANCE = 250            # ISO 3166 number, as in reportedState.country
+
 
 class ApiError(Exception):
     pass
@@ -132,6 +136,10 @@ def check_dns(d):
     for net in d["networks"]:
         ip = net.get("ipv4Configuration") or {}
         servers = [s for s in (ip.get("dhcpConfiguration") or {}).get("dnsServerIpAddressesOverride") or [] if s]
+        refused = [s for s in servers if s in QUAD9]
+        if refused and d["host"].get("country") == FRANCE:
+            found.append(("fix", f"{clean(net['name'])} uses the DNS of Quad9 ({', '.join(refused)}), which has refused requests from "
+                                 "France since 24 November 2026. Websites may not open although the line works. Choose another DNS server."))
         if len(servers) != 1 or not private(servers[0]) or servers[0] == ip.get("hostIpAddress"):
             continue
         lan = ipaddress.ip_network(f"{ip['hostIpAddress']}/{ip['prefixLength']}", strict=False)
@@ -318,7 +326,7 @@ def collect(host, site, local, base, live, pool):
     """Fetch what the checks need. A section that fails is left out."""
     data, failed = Data(site=site, now=datetime.now(timezone.utc)), {}
     state = host.get("reportedState") or {}
-    data["host"] = {"latestBackupTime": host.get("latestBackupTime"), "controllers": state.get("controllers") or [], "wans": state.get("wans") or []}
+    data["host"] = {"latestBackupTime": host.get("latestBackupTime"), "controllers": state.get("controllers") or [], "wans": state.get("wans") or [], "country": state.get("country")}
     root = f"{base}/sites/{local['id']}"
 
     def isp():

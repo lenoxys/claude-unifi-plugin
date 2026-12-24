@@ -13,6 +13,16 @@ Check with the API first, change one thing at a time, and note the old value. Mo
 
 The local network keeps working without Site Manager: ask whether the internet works at home before you announce an outage.
 
+## Nothing opens, but the line works (DNS)
+
+Signs: every site fails on every device, while the provider's line is up and `ping 1.1.1.1` answers. Compare `nslookup ui.com` with `nslookup ui.com 1.1.1.1`: if only the second works, the configured DNS server is the cause.
+
+- **DNS is set in up to three places:** Settings > Internet (the gateway), Settings > Networks (what devices receive), and inside a local filter such as Pi-hole or AdGuard, which asks another server. The API shows only the second: ask the user about the others.
+- **Quad9 in France:** 9.9.9.9 and its other addresses have refused requests from France since 24 November 2026, after a court order. Filters that rely on Quad9 fail too. Seen by a user of this plugin. This may change: check before you say it is still so.
+- **Fix:** the DNS of the provider, or a public one. Ubiquiti suggests 1.1.1.1 or 8.8.8.8. Quad9 also blocked malicious sites, and 1.1.1.2 offers similar filtering. Two servers from two different providers avoid a full outage. 17484948645015
+- Devices keep the old server until their address is renewed, up to 24 hours: reconnect or restart them.
+- A console without working DNS can also disappear from Site Manager and miss its updates.
+
 ## Internet slower than the subscription
 
 1. Test with a cable. If the cable is fine and WiFi is not, go to the WiFi section.

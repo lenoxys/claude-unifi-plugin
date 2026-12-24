@@ -3,6 +3,7 @@
 ## 0.4.1 (2026-12-24)
 
 - When a console does not answer through Site Manager, the audit says why: outage of the UniFi cloud, console disconnected and since when, no answer from the Network application, or missing rights.
+- DNS help when nothing opens although the line works. In France, the audit warns when a network uses Quad9 (9.9.9.9), which stopped serving the country on 24 November 2026.
 
 ## 0.4.0 (2026-12-24)
 

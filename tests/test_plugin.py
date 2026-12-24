@@ -160,6 +160,8 @@ class Audit(unittest.TestCase):
         self.expect("optional", "relies on one local DNS", server("10.9.8.20"))
         self.expect("fix", "not in the client list", server("10.9.8.99"))
         self.assertEqual(self.result(server("1.1.1.1"))["optional"], [])
+        self.expect("fix", "Quad9 (9.9.9.9)", lambda d: (server("9.9.9.9")(d), d["host"].update(country=250)))
+        self.assertEqual(self.result(lambda d: (server("9.9.9.9")(d), d["host"].update(country=756)))["fix"], [])
 
     def test_ports_and_remote_access(self):
         self.expect("optional", "443 to 10.9.8.20 (Fwd). Close", lambda d: d["policies"].append(forward("10.9.8.20")))

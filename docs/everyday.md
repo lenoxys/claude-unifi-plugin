@@ -22,7 +22,7 @@ Devices lost at the same moment are grouped, because they often share one cause:
 
 ## Why does it not work?
 
-Describe the symptom: "My smart plug will not join the WiFi", "AirPlay does not see my TV", "I pay for 1 Gbps and get 300", "My access point says Isolated". Claude checks your network, then uses fixes taken from the official help center, with links. If it does not know, it searches there.
+Describe the symptom: "My smart plug will not join the WiFi", "No website opens but my line works", "AirPlay does not see my TV", "I pay for 1 Gbps and get 300", "My access point says Isolated". Claude checks your network, then uses fixes taken from the official help center, with links. If it does not know, it searches there.
 
 ## Changes
 
