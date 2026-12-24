@@ -4,6 +4,15 @@ Taken from the official help center (help.ui.com) and checked in December 2026. 
 
 Check with the API first, change one thing at a time, and note the old value. Most of these settings can only be changed in the UniFi interface: say where, and let the user do it.
 
+## Console not reachable from Site Manager
+
+`audit.py` says which case applies. By hand: `https://status.ui.com/api/v2/status.json` for an outage of the UniFi cloud, then `reportedState.state` and `lastConnectionStateChange` in `/v1/hosts`.
+
+- **Not connected:** power, internet line, then, on the local network: Remote Management on, right time, working DNS, outgoing TCP 443 and 8883 not blocked. 115012240067
+- **Connected, but no answer:** the Network application may be updating or restarting. Try again in a few minutes.
+
+The local network keeps working without Site Manager: ask whether the internet works at home before you announce an outage.
+
 ## Internet slower than the subscription
 
 1. Test with a cable. If the cable is fine and WiFi is not, go to the WiFi section.

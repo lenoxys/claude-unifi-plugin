@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-24)
+
+- When a console does not answer through Site Manager, the audit says why: outage of the UniFi cloud, console disconnected and since when, no answer from the Network application, or missing rights.
+
 ## 0.4.0 (2026-12-24)
 
 - Fixes by symptom: slow internet or WiFi, smart devices that will not join, AirPlay and Sonos, offline or unadopted devices, port forwards, backup line. A few tips come from forum users and are marked as such.
