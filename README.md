@@ -66,6 +66,8 @@ If you want no change at all, do not allow any command that the prompt shows. Yo
 
 **What leaves your computer:** requests go to `api.ui.com`, to GitHub for the public API documentation, and to `help.ui.com` and `status.ui.com` when Claude looks up a problem, with general words and without your key. Claude reads the answers, so names, internal addresses and public addresses of your network become part of the conversation. The audit prints findings only, without passwords, but these still describe your network. Details are in the [privacy policy](https://lenoxys.github.io/claude-unifi-plugin/privacy).
 
+To report a vulnerability, see the [security policy](SECURITY.md).
+
 ## Limits
 
 The API gives no signal strength, device manufacturer, history or detailed logs, and cannot change WiFi channels. Blocking a device and restarting a PoE port follow the API documentation, but have not been tried on a real console yet. UniFi Protect is not covered.
